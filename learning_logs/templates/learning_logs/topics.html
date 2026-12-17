@@ -1,0 +1,16 @@
+{% extends "learning_logs/base.html" %}
+
+{% block content %}
+
+    <p>Мои планы на путешествия</p>
+        <ul>
+            {% for topic in topics %}
+                <li>
+                    <a href="{% url 'learning_logs:topic' topic.id %}">{{ topic }}</a>
+                </li>
+            {% empty %}
+                <li>Пока нет ни одной локации.</li>
+            {% endfor %}
+        </ul>
+
+{% endblock content %}
