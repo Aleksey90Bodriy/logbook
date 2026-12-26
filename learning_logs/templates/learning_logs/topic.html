@@ -10,6 +10,9 @@
             <p>Создано: {{ entry.date_added|date:'d.m.Y H:i' }}</p>
             <p>Обновлено: {{ entry.date_updated|date:'d.m.Y H:i' }}</p>
             <p>{{ entry.text|linebreaks }}</p>
+            <p>
+            <a href="{% url 'learning_logs:edit_entry' entry.id %}">Изменить</a>
+            <p>
         </li>
         {% empty %}
         <li>There are no entries for this topic yet.</li>

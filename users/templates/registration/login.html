@@ -1,0 +1,13 @@
+﻿{% extends "learning_logs/base.html" %}
+
+{% block content %}
+  {% if form.errors %}
+    <p>Неверное имя пользователя или пароль.</p>
+  {% endif %}
+
+  <form action="{% url 'users:login' %}" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button name="submit">Войти</button>
+  </form>
+{% endblock content %}
