@@ -173,3 +173,48 @@ class LearningLogsViewsTest(TestCase):
         self.assertTemplateUsed(response, 'learning_logs/new_entry.html')
         self.assertIsInstance(response.context['form'], EntryForm)
         
+    def test_new_entry_post_valid(self):
+        response = self.client.post(
+            reverse('learning_logs:new_entry', args=[self.topic.id]),
+            data={'text': 'Еще одна запись'},
+        )
+        self.assertRedirects(response, reverse('learning_logs:topic', args=[self.topic.id]))
+        self.assertTrue(Entry.objects.filter(topic=self.topic, text='Еще одна запись').exists())
+        
+    def test_new_entry_post_invalid(self):
+        response = self.client.post(
+            reverse('learning_logs:new_entry', args=[self.topic.id]),
+            data={'text': ''}, 
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response,'learning_logs/new_entry.html')
+        self.assertFalse(response.context['form'].is_valid())
+    
+    def test_edit_entry_get(self):
+        response = self.client.get(reverse('learning_logs:edit_entry', args=[self.entry.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'learning_logs/edit_entry.html')
+        self.assertContains(response, self.entry.text)
+        
+    def test_edit_entry_post_valid(self):
+        response = self.client.post(
+            reverse('learning_logs:edit_entry', args=[self.entry.id]),
+            data={'text': 'Обновленный текст'}            
+        )
+        self.assertRedirects(response, reverse('learning_logs:topic', args=[self.topic.id]))
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.text, 'Обновленный текст')
+        
+    def test_edit_entry_post_invalid(self):
+        response = self.client.post(
+            reverse('learning_logs:edit_entry', args=[self.entry.id]),
+            data={'text': ''}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'learning_logs/edit_entry.html')
+        self.entry.refresh_from_db()
+        self.assertEqual(self.entry.text, 'Текст записи')
+        
+
+
+    
