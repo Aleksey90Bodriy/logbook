@@ -2,12 +2,14 @@ from django.test import TestCase
 from .models import Topic, Entry
 from .forms import TopicForm, EntryForm
 from django.urls import reverse
+from django.contrib.auth.models import User
 
 class TopicModelTest(TestCase):
     """Тесты для модели Topic."""
 
     def setUp(self):
-        self.topic = Topic.objects.create(text='Байкал')
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.topic = Topic.objects.create(text='Байкал', owner=self.user)
 
     def test_topic_text(self):
         # Проверяем, что поле text сохраняет переданное значение.
@@ -27,11 +29,9 @@ class EntryModelTest(TestCase):
     """Тесты для модели Entry."""
 
     def setUp(self):
-        self.topic = Topic.objects.create(text='Ергаки')
-        self.entry = Entry.objects.create(
-            topic=self.topic,
-            text='Горный массив в Западном Саяне, вход платный.'
-        )
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.topic = Topic.objects.create(text='Ергаки', owner=self.user)
+        self.entry = Entry.objects.create(topic=self.topic, text='Горный массив в Западном Саяне, вход платный.')
 
     def test_entry_text(self):
         # Проверяем, что поле text записи сохраняет переданное значение.
@@ -118,8 +118,10 @@ class LearningLogsViewsTest(TestCase):
     """Тесты представления приложения learning_logs"""
     
     def setUp(self):
-        self.topic = Topic.objects.create(text = 'Тема для текста')
-        self.entry = Entry.objects.create(topic = self.topic, text = 'Текст записи')
+        self.user = User.objects.create_user(username='testuser', password='testpass123')
+        self.topic = Topic.objects.create(text='Тема для текста', owner=self.user)
+        self.entry = Entry.objects.create(topic=self.topic, text='Текст записи')
+        self.client.login(username='testuser', password='testpass123')
         
     def test_index_view(self):
         # Главная страница открывается (200) и использует шаблон index.html.
@@ -174,6 +176,7 @@ class LearningLogsViewsTest(TestCase):
         self.assertIsInstance(response.context['form'], EntryForm)
         
     def test_new_entry_post_valid(self):
+        # Валидный POST создаёт запись в выбранной теме и перенаправляет на её страницу.
         response = self.client.post(
             reverse('learning_logs:new_entry', args=[self.topic.id]),
             data={'text': 'Еще одна запись'},
@@ -182,6 +185,7 @@ class LearningLogsViewsTest(TestCase):
         self.assertTrue(Entry.objects.filter(topic=self.topic, text='Еще одна запись').exists())
         
     def test_new_entry_post_invalid(self):
+        # Невалидный POST не сохраняет запись и возвращает форму с ошибками.
         response = self.client.post(
             reverse('learning_logs:new_entry', args=[self.topic.id]),
             data={'text': ''}, 
@@ -191,12 +195,14 @@ class LearningLogsViewsTest(TestCase):
         self.assertFalse(response.context['form'].is_valid())
     
     def test_edit_entry_get(self):
+        # GET-запрос открывает страницу редактирования с текущим текстом записи.
         response = self.client.get(reverse('learning_logs:edit_entry', args=[self.entry.id]))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'learning_logs/edit_entry.html')
         self.assertContains(response, self.entry.text)
         
     def test_edit_entry_post_valid(self):
+        # Валидный POST обновляет текст записи и перенаправляет на страницу темы.
         response = self.client.post(
             reverse('learning_logs:edit_entry', args=[self.entry.id]),
             data={'text': 'Обновленный текст'}            
@@ -206,6 +212,7 @@ class LearningLogsViewsTest(TestCase):
         self.assertEqual(self.entry.text, 'Обновленный текст')
         
     def test_edit_entry_post_invalid(self):
+        # Невалидный POST возвращает форму с ошибками и не изменяет запись в базе.
         response = self.client.post(
             reverse('learning_logs:edit_entry', args=[self.entry.id]),
             data={'text': ''}
@@ -214,7 +221,3 @@ class LearningLogsViewsTest(TestCase):
         self.assertTemplateUsed(response, 'learning_logs/edit_entry.html')
         self.entry.refresh_from_db()
         self.assertEqual(self.entry.text, 'Текст записи')
-        
-
-
-    
