@@ -1,0 +1,9 @@
+{% extends 'learning_logs/base.html' %}
+{% block content %}
+    <p>Для регистрации заполните форму ниже:</p>
+    <form action="{% url 'users:register' %}" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+    <button name="submit">Зарегистрироваться</button>
+    </form>
+{% endblock content %}
