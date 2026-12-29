@@ -1,13 +1,29 @@
-﻿{% extends "learning_logs/base.html" %}
+﻿{% extends 'learning_logs/base.html' %}
+
+{% block nav_auth %}{% endblock nav_auth %}
 
 {% block content %}
-  {% if form.errors %}
-    <p>Неверное имя пользователя или пароль.</p>
-  {% endif %}
-
-  <form action="{% url 'users:login' %}" method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button name="submit">Войти</button>
-  </form>
+<style>
+    #login-form p { text-align: center; margin-bottom: 1rem; }
+    #login-form label { display: block; margin-bottom: .3rem; }
+    #login-form input[type=text],
+    #login-form input[type=password] { display: block; margin: 0 auto; max-width: 300px; }
+</style>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-center">Для входа заполните форму ниже:</p>
+                <form id="login-form" action="{% url 'users:login' %}" method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <div class="text-center">
+                        <button name="submit" class="btn btn-primary">Войти</button>
+                    </div>
+                    <input type="hidden" name="next" value="{{ next }}" />
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock content %}

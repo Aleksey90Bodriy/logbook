@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     # Мои приложения
     'learning_logs',
     'users',
+    
     # Приложения Django по умолчанию
     'django.contrib.admin',
     'django.contrib.auth',
@@ -41,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_bootstrap5',
 ]
 
 MIDDLEWARE = [
@@ -133,3 +135,4 @@ MAILERS = {
 LOGIN_REDIRECT_URL = 'learning_logs:index'
 LOGOUT_REDIRECT_URL = 'learning_logs:index'
 LOGIN_URL = 'users:login'
+

@@ -1,19 +1,35 @@
-{% extends "learning_logs/base.html" %}
-
+{% extends 'learning_logs/base.html' %}
 {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="fs-2">Идеи</h1>
+            <a href="{% url 'learning_logs:new_topic' %}" class="btn btn-primary">Добавить новую идею</a>
+        </div>
 
-    <p>Мои планы на путешествия</p>
-    
-    <a href="{% url 'learning_logs:new_topic' %}">Добавить новую локацию</a>
-    
-    <ul>
         {% for topic in topics %}
-            <li>
-                <a href="{% url 'learning_logs:topic' topic.id %}">{{ topic }}</a>
-            </li>
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title fs-4">
+                    <a href="{% url 'learning_logs:topic' topic.id %}" class="text-decoration-none text-dark">
+                        {{ topic.text }}
+                    </a>
+                </h2>
+                {% if topic.entry_set.all %}
+                    <p class="card-text text-muted">
+                        {{ topic.entry_set.first.text|truncatechars:150 }}
+                    </p>
+                {% else %}
+                    <p class="card-text text-muted fst-italic">Пока нет записей</p>
+                {% endif %}
+                <small class="text-muted">Добавлено: {{ topic.date_added|date:"d.m.Y H:i" }}</small>
+            </div>
+        </div>
         {% empty %}
-            <li>Пока нет ни одной локации.</li>
+        <div class="alert alert-info text-center">
+            У вас пока нет идей. <a href="{% url 'learning_logs:new_topic' %}">Добавьте первую!</a>
+        </div>
         {% endfor %}
-    </ul>
-
+    </div>
+</div>
 {% endblock content %}
